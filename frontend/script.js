@@ -16,19 +16,6 @@ const imgView = document.getElementById("img-view");
 const uploadForm = document.getElementById("upload-form");
 
 
-
-function barAppearance() {
-    const username = localStorage.getItem("username");
-    if(username) {
-        document.querySelectorAll(".logged-bar").forEach((el) => {
-            el.style.display = "block";
-        });
-        document.querySelectorAll(".guest-bar").forEach((el) => {
-            el.style.display = "none";
-        });
-    }
-}
-
 /*Uploading memes*/
 memeImg?.addEventListener("change", uploadImage);
 
@@ -142,9 +129,11 @@ if (uploadForm) {
 
         if(!response1.ok) {
             errorEl.textContent = data.message || "Upload failed (${response1.status})";
+            uploadForm.reset();
             return;
         }
         console.log("uploaded:", data);
+        uploadForm.reset();
 
         /*if (desc.value > ) {
             errorEl.textContent = "Upload and image";
@@ -175,14 +164,15 @@ if (uploadForm) {
             const res = await fetch('/api/meme/${id}');
             const meme = await res.json();
             document.getElementById("meme-img") = meme.image_url;
-        }
+        }*/
         console.log("form exists");
         localStorage.setItem("token", data.token);
-        window.location.href = "/meme";*/
+        window.location.href = "/meme";
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
             console.error(err);
+            uploadForm.reset();
         }  
     });
 }
@@ -223,16 +213,19 @@ if (loginForm) {
 
             if(!response.ok) {
                 errorEl.textContent = data.message || "Login failed";
+                loginForm.reset();
                 return;
             }
 
             barAppearance();
             localStorage.setItem("token", data.token);
+            loginForm.reset();
             window.location.href = "/";
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
             console.error(err);
+            loginForm.reset();
         }
     });
 }
@@ -279,15 +272,18 @@ if (signupForm) {
 
             if(!response.ok) {
                 errorEl.textContent = data.message || "Sign up failed";
+                signupForm.reset();
                 return;
             }
 
             localStorage.setItem("token", data.token);
+            signupForm.reset();
             window.location.href = "/login";
 
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
             console.error(err);
+            signupForm.reset();
         }
     });
 }
