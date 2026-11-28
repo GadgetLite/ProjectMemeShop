@@ -111,52 +111,27 @@ if (uploadForm) {
         const errorEl = document.getElementById("err");
         errorEl.textContent = "";
 
+        const formData = new FormData();
+        formData.append("file", memeImg);
+        formData.append("title", title);
+        formData.append("price", price);
+        formData.append("desc", desc);
+
         if (!memeImg) {
-            errorEl.textContent = "Upload and image";
+            errorEl.textContent = data.message || "Upload and image";
+            return;
         }
 
         try {
             const response1 = await fetch("/api/upload/file", {
                 method: "POST",
-                headers: {"Content-Type": memeImg.type},
-                body: memeImg
+                body: formData
         });
 
         console.log(response1.status, response1.url);
         const text = await response1.text();
         console.log("raw body:", text);
-       
-        const data = await response1.json().catch(() => ({}));
-
-        if(!response1.ok) {
-            errorEl.textContent = data.message || "Upload failed";
-            return;
-        }
-
-        console.log("image good");
-
-        } catch (err) {
-            errorEl.textContent = "Could not reach the server";
-            console.error(err);
-        }
-
         
-        
-
-        try {
-            const response2 = await fetch("/api/upload/meme", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({title, desc, price, imgName})
-        });
-
-        console.log(price);
-        console.log(desc);
-
-        console.log(response2.status, response2.url);
-        const text = await response2.text();
-        console.log("raw body:", text);
-
         let data = {};
         try {
             data = text ? JSON.parse(text) : {};
@@ -164,6 +139,30 @@ if (uploadForm) {
         catch {
             console.error("Not valid JSON:", text);
         }
+
+        if(!response1.ok) {
+            errorEl.textContent = data.message || "Upload failed (${response1.status})";
+            return;
+        }
+        console.log("uploaded:", data);
+
+        /*if (desc.value > ) {
+            errorEl.textContent = "Upload and image";
+        }
+
+
+        try {
+            const response2 = await fetch("/api/upload/meme", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({title, desc, price, imgName})
+        });*/
+
+        /*console.log(response2.status, response2.url);
+        const text = await response2.text();
+        console.log("raw body:", text);
+
+       
 
         if(!response2.ok) {
             errorEl.textContent = data.message || "Upload failed";
@@ -179,7 +178,7 @@ if (uploadForm) {
         }
         console.log("form exists");
         localStorage.setItem("token", data.token);
-        window.location.href = "/meme";
+        window.location.href = "/meme";*/
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
