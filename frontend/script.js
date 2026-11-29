@@ -4,6 +4,7 @@ const loginbtn = document.getElementById("loginpg-btn");
 const homebtn = document.getElementById("homepg-btn");
 const cartbtn = document.getElementById("cartpg-btn");
 const loginForm = document.getElementById("login-form");
+const adminLoginForm = document.getElementById("admin-login-form");
 const signupForm = document.getElementById("signup-form");
 const hometxt = document.getElementById("home-txt");
 const memeList = document.getElementById("meme-list");
@@ -179,7 +180,59 @@ if (uploadForm) {
 
 
 
-/*Creates post request for login form*/
+/*Creates post request for admin login form*/
+if (adminLoginForm) {
+    adminLoginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const username = document.getElementById("username-input").value;
+        const password = document.getElementById("password-input").value;
+        const errorEl = document.getElementById("err");
+        errorEl.textContent = "";
+
+        try {
+            const response = await fetch("/api/login/admin", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({username, password})
+            });
+
+            console.log(response.status, response.url);
+            const text = await response.text();
+            console.log("raw body:", text);
+       
+            let data = {};
+            try {
+                data = text ? JSON.parse(text) : {};
+            }
+            catch {
+                console.error("Not valid JSON:", text);
+            }
+
+            console.log("form exists");
+            
+
+            if(!response.ok) {
+                errorEl.textContent = data.message || "Login failed";
+                loginForm.reset();
+                return;
+            }
+
+            localStorage.setItem("token", data.token);
+            adminLoginForm.reset();
+            window.location.href = "/admin";
+            
+        } catch (err) {
+            errorEl.textContent = "Could not reach the server";
+            console.error(err);
+            adminLoginForm.reset();
+        }
+    });
+}
+
+
+
+/*Creates post request for user login form*/
 if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -217,10 +270,9 @@ if (loginForm) {
                 return;
             }
 
-            barAppearance();
             localStorage.setItem("token", data.token);
             loginForm.reset();
-            window.location.href = "/";
+            window.location.href = "/home";
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
