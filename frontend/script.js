@@ -101,9 +101,20 @@ async function loadMemes() {
     try {
         const response = await fetch("/api/memes");
         if (!response.ok) throw new Error(`${response.status}`);
+        
+        const data = await response.json();
         const memes = await response.json();
 
+        if(!Array.isArray(memes)) {
+            throw new Error("not array");
+        }
+
         memeList.innerHTML = "";
+
+        if(memes.length == 0) {
+            memeList.textContent = "no memes yet...";
+            return;
+        }
 
         memes.forEach((m) => {
             const newMeme = document.createElement("div");
