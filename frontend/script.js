@@ -103,7 +103,7 @@ async function loadMemes() {
         if (!response.ok) throw new Error(`${response.status}`);
         
         const data = await response.json();
-        const memes = await response.json();
+        const memes = data.results;
 
         if(!Array.isArray(memes)) {
             throw new Error("not array");
