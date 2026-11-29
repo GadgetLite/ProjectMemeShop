@@ -149,7 +149,7 @@ li:hover > .dropdown {
     padding-bottom: 30px;
     padding-top: 30px;
     display: flex;
-    gap: 30px;
+    gap: 10px;
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;  
@@ -208,7 +208,7 @@ li:hover > .dropdown {
     background-position: center;
     background-attachment: fixed;
     margin: 0;
-    height: 250px;
+    height: 300px;
 }
 
 
@@ -232,6 +232,17 @@ h2 {
     color: rgb(255, 255, 255);
     justify-content: center;
     align-items: center;
+}
+
+#logo {
+    margin-left: 42%;
+    margin-right: 10%;
+    width: 250px;
+    height: auto;
+    margin-top: 10px;
+    justify-content: center;
+    align-items: center;
+    float: center;
 }
 
 h3 {
