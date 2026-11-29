@@ -1,20 +1,76 @@
 /*Variables*/
-const signUpbtn = document.getElementById("signuppg-btn");
-const loginbtn = document.getElementById("loginpg-btn");
 const homebtn = document.getElementById("homepg-btn");
-const cartbtn = document.getElementById("cartpg-btn");
-const loginForm = document.getElementById("login-form");
-const adminLoginForm = document.getElementById("admin-login-form");
-const signupForm = document.getElementById("signup-form");
 const hometxt = document.getElementById("home-txt");
+
+
+const signUpbtn = document.getElementById("signuppg-btn");
+const signupForm = document.getElementById("signup-form");
+
+const loginbtn = document.getElementById("loginpg-btn");
+const loginForm = document.getElementById("login-form");
+
+const adminLoginForm = document.getElementById("admin-login-form");
+
+const uploadpgbtn = document.getElementById("uploadpg-btn");
+const uploadForm = document.getElementById("upload-form");
+const imgView = document.getElementById("img-view");
+const memeImg = document.getElementById("meme-img");
+const dropArea = document.getElementById("drop-area");
+
+const cartbtn = document.getElementById("cartpg-btn");
 const memeList = document.getElementById("meme-list");
 const headBar = document.querySelector("bar");
-const addCartbtn = document.getElementById("addToCart-btn");
-const uploadpgbtn = document.getElementById("uploadpg-btn");
-const dropArea = document.getElementById("drop-area");
-const memeImg = document.getElementById("meme-img");
-const imgView = document.getElementById("img-view");
-const uploadForm = document.getElementById("upload-form");
+
+
+
+
+document.addEventListener("click", (event) => {
+    const addCartbtn = event.target.closest("addtoCart-btn");
+    if(addCartbtn) {
+        addtoCartClick(addCartbtn);
+        return;
+    } 
+    const removebtn = event.target.closest("removememe-btn");
+    if(removebtn) {
+        removeMeme(removebtn);
+    }
+});
+
+
+
+
+function removeMeme(button) {
+    button.closest(".cart-row, .meme")?.remove();
+}
+
+function addtoCartClick(button) {
+    const meme = button.closest(".meme");
+    if(!meme) return;
+    var title = meme.getElementByClassName('meme-title')[0].innerText;
+    var price = meme.getElementByClassName('meme-price')[0].innerText;
+    var img = meme.getElementByClassName('meme-img')[0].src;   
+    addtoCart(title, price, img);
+}
+
+function addtoCart(title, price, img) {
+    var cartRow = document.createElement('div');
+    cartRow.classList.add('cart-row');
+    var cartItems = document.getElementsByClassName('cart-items')[0];
+    var cartRowContents = `
+    <div class="cart-item cart-column">
+        <img class="cart-img"> src="${img}
+        "width="100" height="100" 
+        <span class="cart-title">${title}</span> 
+    </div>
+    <span class="cart-price cart-column">${price}</span>
+    <div class="cart-quantity cart-column">
+        <button class=removememe-btn">Remove</button>
+    </div>`;
+    cartRow.innerHTML = cartRowContents;
+    cartItems.append(cartRow);
+    cartRow.getElementsByClassName('removememe-btn')[0].addEventListener('click', removeMeme);
+}
+
 
 
 /*Uploading memes*/
@@ -38,22 +94,45 @@ dropArea?.addEventListener("drop", function(e) {
 });
 
 
-function loggedUI() {
-    document.body.classList.add("logged-bar");
-}
 
 /*Creates front page list of memes*/
-if(memeList) {
-    for(let i = 0; i < 20; i++) {
-        const newMeme = document.createElement("div");
-        
-        newMeme.classList.add("meme");
-        newMeme.textContent = `Meme ${i + 1}`;
+async function loadMemes() {
+    if(!memeList) return;
+    try {
+        const response = await fetch("/api/memes");
+        if (!response.ok) throw new Error(`${response.status}`);
+        const memes = await response.json();
 
-        memeList.appendChild(newMeme);
-    }
+        memeList.innerHTML = "";
+
+        memes.forEach((m) => {
+            const newMeme = document.createElement("div");
+            newMeme.classList.add("meme");
+
+            const img = document.createElement("img");
+            img.classList.add("meme-img");
+            img.src = m.image_url;
+            img.alt - m.title;
+
+            const title = document.createElement("span");
+            title.classList.add("meme-title");
+            title.textContent = m.title;
+
+            const price = document.createElement("span");
+            price.classList.add("meme-price");
+            price.textContent = '$${Number(m.price).toFixed(2)}';
+            
+            newMeme.append(img, title, price);
+            memeList.appendChild(newMeme);
+        });
+
+    }catch(err) {
+            console.error(err);
+            memeList.textContent = "could not load memes";
+        }
 }
 
+loadMemes();
 
 
 /*Checks when buttons are pushed*/
@@ -77,9 +156,6 @@ cartbtn?.addEventListener("click", () => {
     console.log("cart");
 });
 
-addCartbtn?.addEventListener("click", () => {
-    console.log("added meme to cart");
-});
 uploadpgbtn?.addEventListener("click", () => {
     console.log("upload pg");
 });
@@ -106,7 +182,7 @@ if (uploadForm) {
         formData.append("desc", desc);
 
         if (!memeImg) {
-            errorEl.textContent = data.message || "Upload an image";
+            errorEl.textContent = data.message || "Upload image";
             return;
         }
 
@@ -168,7 +244,7 @@ if (uploadForm) {
         }*/
         console.log("form exists");
         localStorage.setItem("token", data.token);
-        window.location.href = "/meme";
+        window.location.href = "/editmeme";
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
@@ -212,11 +288,11 @@ if (adminLoginForm) {
             console.log("form exists");
             
 
-            if(!response.ok) {
+            /*if(!response.ok) {
                 errorEl.textContent = data.message || "Login failed";
                 loginForm.reset();
                 return;
-            }
+            }*/
 
             localStorage.setItem("token", data.token);
             adminLoginForm.reset();
@@ -264,11 +340,11 @@ if (loginForm) {
             console.log("form exists");
             
 
-            if(!response.ok) {
+            /*if(!response.ok) {
                 errorEl.textContent = data.message || "Login failed";
                 loginForm.reset();
                 return;
-            }
+            }*/
 
             localStorage.setItem("token", data.token);
             loginForm.reset();
