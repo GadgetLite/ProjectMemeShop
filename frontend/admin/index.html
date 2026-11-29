@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MemeShop</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+
+  <body>
+
+    <div class="background"> 
+
+    <!-- Navigation Bar -->
+    <div class="bar">
+      <a href="../admin"><h2 id="homepg-btn">Home</h2></a>
+      <h1 style="color: red; font-size: 25px; font-family: 'Comic Sans MS', cursive, sans-serif;">admin</h1>
+      <nav>
+        <ul class="links">
+          <li><button class="accountIcon" style="display: block;"></button>
+          <ul class="dropdown">
+            <li><a href="../cart"><h2 id="cartpg-btn">Cart</h2></a></li>
+            <li><a href="../upload"><h2 id="uploadpg-btn">Upload</h2></a></li>
+            <li><a href="/"><h2 id="loginpg-btn">Log-out</h2></a></li>
+          </ul></li>
+        </ul>
+      </nav>
+    </div>
+
+
+    <a href="../admin"><img src="../memeshplogo.png" id="logo"></a> <br> <br> <br> <br>
+
+    </div>
+    
+    <!-- Meme Grid -->
+    <a href="../editmeme"><div id="meme-list"></div></a> <br> <br> <br> <br>
+
+  </body>
+  <script src="/script.js" defer></script>
+</html>
