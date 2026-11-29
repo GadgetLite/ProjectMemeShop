@@ -106,7 +106,7 @@ if (uploadForm) {
         formData.append("desc", desc);
 
         if (!memeImg) {
-            errorEl.textContent = data.message || "Upload and image";
+            errorEl.textContent = data.message || "Upload an image";
             return;
         }
 
@@ -330,7 +330,7 @@ if (signupForm) {
 
             localStorage.setItem("token", data.token);
             signupForm.reset();
-            window.location.href = "/login";
+            window.location.href = "/";
 
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
