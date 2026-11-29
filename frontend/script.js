@@ -132,6 +132,9 @@ async function loadMemes() {
             const price = document.createElement("span");
             price.classList.add("meme-price");
             price.textContent = '$${Number(m.price).toFixed(2)}';
+
+            const btn = document.createElement("button");
+            btn.classList.add("addCart-btn")
             
             newMeme.append(img, title, price);
             memeList.appendChild(newMeme);
@@ -255,7 +258,7 @@ if (uploadForm) {
         }*/
         console.log("form exists");
         localStorage.setItem("token", data.token);
-        window.location.href = "/editmeme";
+        window.location.href = "/home";
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
