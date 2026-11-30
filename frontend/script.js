@@ -97,9 +97,10 @@ dropArea?.addEventListener("drop", function(e) {
 
 /*Creates front page list of memes*/
 async function loadMemes() {
-    if(!memeList) return;
+    const listEl = document.getElementById("meme-list") || memeList;
+    if(!listEl) return;
     try {
-        const response = await fetch("/api/memes");
+        const response = await fetch("/api/memes/${m.id}");
         if (!response.ok) throw new Error(`${response.status}`);
         
         const data = await response.json();
@@ -109,35 +110,62 @@ async function loadMemes() {
             throw new Error("not array");
         }
 
-        memeList.innerHTML = "";
+        listEl.innerHTML = "";
 
         if(memes.length == 0) {
-            memeList.textContent = "no memes yet...";
+            listEl.textContent = "no memes yet...";
             return;
         }
 
         memes.forEach((m) => {
             const newMeme = document.createElement("div");
             newMeme.classList.add("meme");
+            if(m.ID !== undefined) {
+                newMeme.dataset.id = m.ID;
+            }
 
             const img = document.createElement("img");
             img.classList.add("meme-img");
-            img.src = m.image_url;
-            img.alt - m.title;
+            const imgKey = m.image || "";
+            img.src = m.image_url || (imgKey? `/api/meme/$encodeURIComponent(imgKey)` : "");
+            img.alt = m.title || "img here";
+            img.loading = "lazy";
+            img.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const memeId = m.ID ?? m.id;
+                if(memeId == undefined || memeId == null) {
+                    alert("missing meme id");
+                    return;
+                }
+                window.location.assign(`/meme/?id=${encodeURIComponent(memeId)}`);
+            });
 
             const title = document.createElement("span");
             title.classList.add("meme-title");
-            title.textContent = m.title;
+            title.textContent = m.title || "untitled";
 
             const price = document.createElement("span");
             price.classList.add("meme-price");
-            price.textContent = '$${Number(m.price).toFixed(2)}';
+            price.textContent = `$${Number(m.price).toFixed(2)}`;
 
             const btn = document.createElement("button");
+            btn.type = "button";
             btn.classList.add("addCart-btn")
+            btn.textContent = "Add to Cart";
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const memeId = m.ID ?? m.id;
+                if(memeId == undefined || memeId == null) {
+                    alert("missing meme id");
+                    return;
+                }
+                window.location.assign(`/meme/?id=${encodeURIComponent(memeId)}`);
+            });
             
             newMeme.append(img, title, price);
-            memeList.appendChild(newMeme);
+            listEl.appendChild(newMeme);
         });
 
     }catch(err) {
@@ -146,7 +174,13 @@ async function loadMemes() {
         }
 }
 
-loadMemes();
+if(document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadMemes);
+} else {
+   loadMemes(); 
+   loadMemeDetail();
+}
+
 
 
 /*Checks when buttons are pushed*/
