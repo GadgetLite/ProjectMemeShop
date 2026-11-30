@@ -148,6 +148,8 @@ async function loadMemeDetail() {
     }
 }
 
+
+
 /*Creates front page list of memes*/
 async function loadMemes() {
     const listEl = document.getElementById("meme-list") || memeList;
@@ -177,6 +179,10 @@ async function loadMemes() {
                 newMeme.dataset.id = m.ID;
             }
 
+            const title = document.createElement("span");
+            title.classList.add("meme-title");
+            title.textContent = m.title || "untitled";
+
             const img = document.createElement("img");
             img.classList.add("meme-img");
             const imgKey = m.image || "";
@@ -194,13 +200,9 @@ async function loadMemes() {
                 window.location.assign(`/meme/?id=${encodeURIComponent(memeId)}`);
             });
 
-            const title = document.createElement("span");
-            title.classList.add("meme-title");
-            title.textContent = m.title || "untitled";
-
             const price = document.createElement("span");
             price.classList.add("meme-price");
-            price.textContent = `$${Number(m.price).toFixed(2)}`;
+            price.textContent = `$${Number(" " + m.price).toFixed(2)}`;
 
             const btn = document.createElement("button");
             btn.type = "button";
@@ -272,7 +274,6 @@ if (uploadForm) {
         const title = document.getElementById("title-input").value.trim();
         const price = document.getElementById("price-input").value;
         const desc = document.getElementById("desc-input").value;
-        const imgName = memeImg.name;
         const errorEl = document.getElementById("err");
         errorEl.textContent = "";
 
@@ -313,36 +314,6 @@ if (uploadForm) {
         console.log("uploaded:", data);
         uploadForm.reset();
 
-        /*if (desc.value > ) {
-            errorEl.textContent = "Upload and image";
-        }
-
-
-        try {
-            const response2 = await fetch("/api/upload/meme", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({title, desc, price, imgName})
-        });*/
-
-        /*console.log(response2.status, response2.url);
-        const text = await response2.text();
-        console.log("raw body:", text);
-
-       
-
-        if(!response2.ok) {
-            errorEl.textContent = data.message || "Upload failed";
-            return;
-        }
-
-        localStorage.setItem("text", title);
-        const id = new URLSearchParams(window.location.search).get("id");
-        if (id) {
-            const res = await fetch('/api/meme/${id}');
-            const meme = await res.json();
-            document.getElementById("meme-img") = meme.image_url;
-        }*/
         console.log("form exists");
         localStorage.setItem("token", data.token);
         window.location.href = "/home";
