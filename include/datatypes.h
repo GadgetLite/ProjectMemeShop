@@ -13,6 +13,22 @@ struct RequestResponse
 	int code = 0;
 };
 
+class Meme
+{
+	private:
+		int memeID_;
+		std::string title_;
+		std::string description_;
+		int price_;
+		std::string image_;
+		int createdByAdminID_;
+	public:
+		Meme(std::string title, std::string description, int price, std::string image, int createdByAdminID) :
+		title_(title), description_(description), price_(price), image_(image), createdByAdminID_(createdByAdminID) {};
+		std::string stringify();
+		std::string getImage() { return this->image_; };
+};
+
 class User
 {
 	protected:
@@ -23,8 +39,8 @@ class User
 	public:
 		User(std::string username, std::string password, std::string firstName, std::string lastName) :
 		username_(username), password_(password), firstName_(firstName), lastName_(lastName) {};
+		User() {};
 		virtual RequestResponse login() = 0;
-		virtual RequestResponse create() = 0;
 		virtual ~User() = default;
 };
 
@@ -34,9 +50,8 @@ class Admin : public User
 	private:
 		int adminID_;
 	public:
-		RequestResponse login() override {return { "", 404 };};
-		RequestResponse create() override {return { "", 404 };};
-//		RequestResponse addMeme(Meme meme);
+		RequestResponse login() override;
+		RequestResponse addMeme(Meme meme, const std::string& data);
 //		RequestResponse removeMeme(int memeID);
 };
 
@@ -49,7 +64,7 @@ class Patron : public User
 //		PurchaseHistory history_;
 	public:
 		RequestResponse login() override;
-		RequestResponse create() override;
+		RequestResponse create();
 //		RequestResponse getCart();
 //		RequestResponse getHistory();
 //		RequestResponse purchaseMeme();
@@ -70,6 +85,21 @@ class D1
 		D1& operator=(const D1&) = delete;
 };
 
+class R2
+{
+	private:
+		std::mutex mtx;
+		R2() {};
+		~R2() {};
+	public:
+		RequestResponse addObject(const std::string& key, const std::string& data);
+		RequestResponse removeObject(const std::string& key);
+		RequestResponse searchObject(const std::string& key);
+		static R2* getDatabase();
+		R2(const R2&) = delete;
+		R2& operator=(const R2&) = delete;
+};
+
 struct AddToTable
 {
 	virtual RequestResponse addToTable(const std::string& data) = 0;
@@ -88,11 +118,20 @@ struct RemoveFromTable
 	virtual ~RemoveFromTable() = default;
 };
 
-struct PatronTable : public AddToTable, public SearchTable, public RemoveFromTable
+struct PatronTable : public AddToTable, public SearchTable
 {
 	RequestResponse addToTable(const std::string& data) override;
 	RequestResponse searchTable(const std::vector<std::string>& columns, const std::string& data) override;
-	RequestResponse removeFromTable(const std::string& primaryKey) override;
 };
 
+struct AdminTable : public SearchTable
+{
+	RequestResponse searchTable(const std::vector<std::string>& columns, const std::string& data) override;
+};
+
+struct MemeTable : public AddToTable, public SearchTable
+{
+	RequestResponse addToTable(const std::string& data) override;
+	RequestResponse searchTable(const std::vector<std::string>& columns, const std::string& data) override;
+};
 #endif

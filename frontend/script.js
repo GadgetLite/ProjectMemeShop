@@ -7,6 +7,7 @@ const signUpbtn = document.getElementById("signuppg-btn");
 const signupForm = document.getElementById("signup-form");
 
 const loginbtn = document.getElementById("loginpg-btn");
+const logoutbtn = document.getElementById("logout-btn");
 const loginForm = document.getElementById("login-form");
 
 const adminLoginForm = document.getElementById("admin-login-form");
@@ -20,6 +21,20 @@ const dropArea = document.getElementById("drop-area");
 const cartbtn = document.getElementById("cartpg-btn");
 const memeList = document.getElementById("meme-list");
 const headBar = document.querySelector("bar");
+
+if (logoutbtn)
+{
+	logoutbtn.addEventListener("click", async () => {
+		const res = await fetch("/api/logout", {
+			method: "POST",
+			credentials: "include"
+		});
+
+		if (res.ok) {
+			window.location.href = "/";
+		}
+	});
+}
 
 document.addEventListener("click", (event) => {
     const addCartbtn = event.target.closest("addtoCart-btn");
@@ -374,11 +389,11 @@ if (adminLoginForm) {
             console.log("form exists");
             
 
-            /*if(!response.ok) {
+            if(!response.ok) {
                 errorEl.textContent = data.message || "Login failed";
                 loginForm.reset();
                 return;
-            }*/
+            }
 
             localStorage.setItem("token", data.token);
             adminLoginForm.reset();
@@ -426,11 +441,11 @@ if (loginForm) {
             console.log("form exists");
             
 
-            /*if(!response.ok) {
+            if(!response.ok) {
                 errorEl.textContent = data.message || "Login failed";
                 loginForm.reset();
                 return;
-            }*/
+            }
 
             localStorage.setItem("token", data.token);
             loginForm.reset();
