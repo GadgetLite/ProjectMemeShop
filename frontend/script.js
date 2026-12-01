@@ -20,7 +20,7 @@ const dropArea = document.getElementById("drop-area");
 
 const cartbtn = document.getElementById("cartpg-btn");
 const memeList = document.getElementById("meme-list");
-const headBar = document.querySelector("bar");
+const headBar = document.querySelector(".bar");
 
 if (logoutbtn)
 {
@@ -36,17 +36,7 @@ if (logoutbtn)
 	});
 }
 
-document.addEventListener("click", (event) => {
-    const addCartbtn = event.target.closest("addtoCart-btn");
-    if(addCartbtn) {
-        addtoCartClick(addCartbtn);
-        return;
-    } 
-    const removebtn = event.target.closest("removememe-btn");
-    if(removebtn) {
-        removeMeme(removebtn);
-    }
-});
+
 
 document.addEventListener("click", async (event) => {
     const addBtn = event.target.closest(".addToCart-btn");
@@ -227,39 +217,6 @@ if (document.readyState === "loading") {
     init();
 }
 
-function requireLogin(req, res, next) {
-    if (!req.session?.userId) return res.status(401).json({ message: "Please log in" });
-    next();
-}
-
-app.post("/api/cart", requireLogin, express.json(), async (req, res) => {
-    const memeId = Number(req.body.memeId);
-    if (!Number.isInteger(memeId)) return res.status(400).json({ message: "Invalid meme" });
-
-    await db.query(
-        `INSERT INTO cart (user_id, meme_id, quantity) VALUES (?, ?, 1)
-         ON DUPLICATE KEY UPDATE quantity = quantity + 1`,
-        [req.session.userId, memeId]
-    );
-    res.status(201).json({ message: "Added" });
-});
-
-app.get("/api/cart", requireLogin, async (req, res) => {
-    const [rows] = await db.query(
-        `SELECT c.meme_id, c.quantity, m.title, m.price, m.image
-         FROM cart c JOIN memes m ON m.ID = c.meme_id
-         WHERE c.user_id = ?`,
-        [req.session.userId]
-    );
-    res.json({ results: rows });
-});
-
-app.delete("/api/cart/:memeId", requireLogin, async (req, res) => {
-    await db.query("DELETE FROM cart WHERE user_id = ? AND meme_id = ?",
-        [req.session.userId, req.params.memeId]);
-    res.json({ message: "Removed" });
-});
-
 
 
 /*Creates front page list of memes*/
@@ -314,7 +271,7 @@ async function loadMemes() {
 
             const price = document.createElement("span");
             price.classList.add("meme-price");
-            price.textContent = `$${Number(" " + m.price).toFixed(2)}`;
+            price.textContent = `$${Number(m.price).toFixed(2)}`;
 
             const memeId = m.ID ?? m.id;
 
@@ -330,17 +287,9 @@ async function loadMemes() {
 
     }catch(err) {
             console.error(err);
-            memeList.textContent = "could not load memes";
+            listEl.textContent = "could not load memes";
         }
 }
-
-if(document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", loadMemes);
-} else {
-   loadMemes(); 
-   loadMemeDetail();
-}
-
 
 
 /*Checks when buttons are pushed*/
@@ -375,23 +324,23 @@ if (uploadForm) {
     uploadForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const memeImg = document.getElementById("meme-img").files[0];
+        const file = document.getElementById("meme-img").files[0];
         const title = document.getElementById("title-input").value.trim();
         const price = document.getElementById("price-input").value;
         const desc = document.getElementById("desc-input").value;
         const errorEl = document.getElementById("err");
         errorEl.textContent = "";
 
+        if (!file) {
+            errorEl.textContent = "Upload an image";
+            return;
+        }
+
         const formData = new FormData();
-        formData.append("file", memeImg);
+        formData.append("file", file);
         formData.append("title", title);
         formData.append("price", price);
         formData.append("desc", desc);
-
-        if (!memeImg) {
-            errorEl.textContent = data.message || "Upload image";
-            return;
-        }
 
         try {
             const response1 = await fetch("/api/upload/file", {
@@ -412,7 +361,7 @@ if (uploadForm) {
         }
 
         if(!response1.ok) {
-            errorEl.textContent = data.message || "Upload failed (${response1.status})";
+            errorEl.textContent = data.message || `Upload failed (${response1.status})`;
             uploadForm.reset();
             return;
         }
@@ -420,7 +369,6 @@ if (uploadForm) {
         uploadForm.reset();
 
         console.log("form exists");
-        localStorage.setItem("token", data.token);
         window.location.href = "/home";
             
         } catch (err) {
@@ -467,11 +415,10 @@ if (adminLoginForm) {
 
             if(!response.ok) {
                 errorEl.textContent = data.message || "Login failed";
-                loginForm.reset();
+                adminLoginForm.reset();
                 return;
             }
 
-            localStorage.setItem("token", data.token);
             adminLoginForm.reset();
             window.location.href = "/admin";
             
@@ -523,7 +470,6 @@ if (loginForm) {
                 return;
             }
 
-            localStorage.setItem("token", data.token);
             loginForm.reset();
             window.location.href = "/home";
             
@@ -581,7 +527,7 @@ if (signupForm) {
                 return;
             }
 
-            localStorage.setItem("token", data.token);
+
             signupForm.reset();
             window.location.href = "/";
 
