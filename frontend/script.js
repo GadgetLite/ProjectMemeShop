@@ -152,8 +152,8 @@ async function loadMemeDetail() {
         if (descEl) descEl.textContent = meme.description || "";
         if (priceEl) priceEl.textContent = formattedPrice;
 
-        detailImg.src = meme.image ? `/api/meme/${encodeURIComponent(meme.image)}` : "";
         detailImg.alt = meme.title || "Meme image";
+        detailImg.src = meme.image ? `/api/meme/${encodeURIComponent(meme.image)}` : "";
 
         const memeId = meme.ID ?? meme.id;
 
