@@ -306,7 +306,7 @@ async function loadMemes() {
             price.classList.add("meme-price");
             price.textContent = `$${Number(m.price).toFixed(2)}`;
 
-            price.addEventListener("click", (e) => {
+            newMeme.addEventListener("click", (e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 const memeId = m.ID ?? m.id;
