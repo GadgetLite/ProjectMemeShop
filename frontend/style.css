@@ -84,6 +84,8 @@ li:hover > .dropdown {
     display: flex;
     justify-content: center;
     align-items: center;
+    font-family: "Comic Sans MS", cursive, sans-serif;
+    padding: 10px;
     height: 300px;
     min-width: 300px;
     margin-bottom: 100px;
@@ -102,7 +104,6 @@ li:hover > .dropdown {
 
 #meme-list {
     margin-top: 100px;
-    background-color: greenyellow;
     height: auto;
     margin-bottom: 100px;
     width: auto;
@@ -172,28 +173,32 @@ li:hover > .dropdown {
     align-items: center;
 }
 
-.guest-bar {
-    display: flex;
-    background-color: rgba(0, 0, 0, 0.627);
-    flex-grow: 1;
-    margin: 0;
-    gap: 20px;
-    min-height: 15px;
-    justify-content: space-between;
+.cart-header,
+.cart-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 100px 80px 100px;
     align-items: center;
+    gap: 15px;
+    padding: 10px;
+    color: white;
 }
 
+.cart-row {
+    background-color: rgba(0, 0, 0, 0.482);
+    margin-bottom: 10px;
+    border-radius: 1em;
+}
 
-.logged-bar {
-    display: flex;
-    background-color: rgba(0, 0, 0, 0.627);
-    flex-grow: 1;
-    margin: 0;
-    gap: 20px;
-    min-height: 15px;
-    justify-content: space-between;
-    align-items: center;
-    display: none;
+.cart-row img {
+    object-fit: cover;
+    border-radius: 0.5em;
+}
+
+.cart-total {
+    text-align: right;
+    font-size: 24px;
+    color: white;
+    padding: 20px;
 }
 
 .accountIcon {
