@@ -29,6 +29,19 @@ class Meme
 		std::string getImage() { return this->image_; };
 };
 
+class ShoppingCart
+{
+	private:
+		int cartID_;
+		int patronID_;
+		std::vector<int> memeIDs_;
+	public:
+		ShoppingCart(int cartID, int patronID) : cartID_(cartID), patronID_(patronID) {};
+		RequestResponse getCart();
+		RequestResponse addToCart(std::string memeID);
+		RequestResponse removeFromCart(int memeID);
+};
+
 class User
 {
 	protected:
@@ -52,7 +65,6 @@ class Admin : public User
 	public:
 		RequestResponse login() override;
 		RequestResponse addMeme(Meme meme, const std::string& data);
-//		RequestResponse removeMeme(int memeID);
 };
 
 class Patron : public User
@@ -60,14 +72,10 @@ class Patron : public User
 	using User::User;
 	private:
 		int patronID_;
-//		ShoppingCart cart_;
-//		PurchaseHistory history_;
+		ShoppingCart* cart_;
 	public:
 		RequestResponse login() override;
 		RequestResponse create();
-//		RequestResponse getCart();
-//		RequestResponse getHistory();
-//		RequestResponse purchaseMeme();
 };
 
 class D1
@@ -78,7 +86,6 @@ class D1
 		~D1() {};
 	public:
 		RequestResponse addToTable(const std::string& table, const std::string& data);
-		//RequestResponse removeFromTable(std::string table, std::string paramaters);
 		RequestResponse searchTable(const std::string& table, const std::vector<std::string>& columns, const std::string& data);
 		static D1* getDatabase();
 		D1(const D1&) = delete;
@@ -130,6 +137,12 @@ struct AdminTable : public SearchTable
 };
 
 struct MemeTable : public AddToTable, public SearchTable
+{
+	RequestResponse addToTable(const std::string& data) override;
+	RequestResponse searchTable(const std::vector<std::string>& columns, const std::string& data) override;
+};
+
+struct ShoppingCartTable : public AddToTable, public SearchTable
 {
 	RequestResponse addToTable(const std::string& data) override;
 	RequestResponse searchTable(const std::vector<std::string>& columns, const std::string& data) override;

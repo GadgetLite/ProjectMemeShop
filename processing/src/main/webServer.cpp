@@ -54,17 +54,16 @@ int main()
             	return httplib::Server::HandlerResponse::Handled;
 			}
 		}
-		if (req.path == "/home" || req.path == "/home/")
+		if (req.path == "/home" || req.path == "/home/" || req.path == "/cart" || req.path == "/cart/")
 		{
         	std::string patronCookie = getCookieValue(req, "patron_id");
-			std::string adminCookie = getCookieValue(req, "admin_id");
-        	if (patronCookie.empty() && adminCookie.empty()) 
+        	if (patronCookie.empty()) 
 			{
 				res.set_redirect("/");
 				return httplib::Server::HandlerResponse::Handled;
 			}
 		}
-		if (req.path == "/upload" || req.path == "/upload/")
+		if (req.path == "/upload" || req.path == "/upload/" || req.path == "/admin" || req.path == "/admin/")
 		{
         	std::string adminCookie = getCookieValue(req, "admin_id");
         	if (adminCookie.empty()) 
@@ -83,6 +82,28 @@ int main()
 	std::unordered_map<int, Patron> activePatrons;
 	std::unordered_map<int, Admin> activeAdmins;
 	
+	svr.Post("/api/addtocart", [&](const httplib::Request& req, httplib::Response& res) 
+	{
+		std::cout << "Received Add To Cart Request: " << req.body << std::endl;
+		std::string patronCookie = getCookieValue(req, "patron_id");
+
+		if (patronCookie == "")
+		{
+			res.status = 401;
+			res.set_content(R"({"message":"Missing Patron Credentials"})", "text/plain");
+			return;
+		}
+		int patronID = std::stoi(patronCookie);
+		ShoppingCart cart(patronID, patronID);
+		RequestResponse cartRes = cart.addToCart(req.body);
+		
+		res.status = cartRes.code;
+		res.set_content(cartRes.body, "application/json");
+	});
+	svr.Post("/api/removefromcart", [&](const httplib::Request& req, httplib::Response& res) 
+	{
+		
+	});
 	svr.Post("/api/logout", [&](const httplib::Request& req, httplib::Response& res) 
 	{
 		std::cout << "Logging User Out" << std::endl;
@@ -231,6 +252,24 @@ int main()
 		res.set_content(d1Res.body, "application/json");
 	});
 
+	svr.Get(R"(/api/cart)", [&](const httplib::Request& req, httplib::Response& res)
+	{
+		std::cout << "Received Get Cart Request: " << req.body << std::endl;
+		std::string patronCookie = getCookieValue(req, "patron_id");
+
+		if (patronCookie == "")
+		{
+			res.status = 401;
+			res.set_content(R"({"message":"Missing Patron Credentials"})", "text/plain");
+			return;
+		}
+		int patronID = std::stoi(patronCookie);
+		ShoppingCart cart(patronID, patronID);
+		RequestResponse cartRes = cart.getCart();
+		
+		res.status = cartRes.code;
+		res.set_content(cartRes.body, "application/json");
+	});
 	svr.Get(R"(/api/meme/(.*))", [&](const httplib::Request& req, httplib::Response& res)
 	{
 		std::string key = req.matches[1];

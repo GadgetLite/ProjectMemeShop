@@ -182,7 +182,7 @@ async function loadCart() {
 
     try {
         const response = await fetch("/api/cart", { credentials: "include" });
-        if (response.status === 401) { window.location.href = "/login"; return; }
+        if (response.status === 401) { window.location.href = "/"; return; }
         if (!response.ok) throw new Error(response.status);
 
         const data = await response.json();
@@ -212,19 +212,15 @@ async function loadCart() {
         price.classList.add("cart-price");
         price.textContent = `$${Number(item.price).toFixed(2)}`;
 
-        const qty = document.createElement("span");
-        qty.classList.add("cart-qty");
-        qty.textContent = `x${item.quantity}`;
-
         const btn = document.createElement("button");
         btn.classList.add("removememe-btn");
         btn.dataset.id = item.meme_id;
         btn.textContent = "Remove";
 
-        row.append(img, title, price, qty, btn);
+        row.append(img, title, price, btn);
         cartItems.appendChild(row);
 
-        total += Number(item.price) * Number(item.quantity);
+        total += Number(item.price) ;
     });
 
     const totalEl = document.getElementById("cart-total");

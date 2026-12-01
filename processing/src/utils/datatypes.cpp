@@ -52,6 +52,36 @@ std::string Meme::stringify()
 	return memeString;
 }
 
+RequestResponse ShoppingCart::addToCart(std::string memeID)
+{
+	D1* d1 = D1::getDatabase();
+	
+	std::string payload = 
+		R"(")" +
+		extractJsonString(memeID, "memeId") + R"(", ")" +
+		std::to_string(this->cartID_) + R"(")";
+	RequestResponse d1Res = d1->addToTable("Cart", payload);
+		std::cout << "[ShoppingCart] D1 returned with code: " << d1Res.code 
+		<< " and body: " << d1Res.body << std::endl;	
+	return d1Res;
+}
+
+RequestResponse ShoppingCart::removeFromCart(int memeID)
+{
+	return { "", 200 };
+}
+
+RequestResponse ShoppingCart::getCart()
+{
+	D1* d1 = D1::getDatabase();	
+	std::string payload = R"(")" + std::to_string(this->cartID_) + R"(")";
+	RequestResponse d1Res = d1->searchTable("Cart", { }, payload);
+	
+	std::cout << "[ShoppingCart] D1 returned with code: " << d1Res.code 
+		<< " and body: " << d1Res.body << std::endl;	
+	return d1Res;
+}
+
 RequestResponse Patron::create()
 {
 	D1* d1 = D1::getDatabase();
@@ -105,7 +135,9 @@ RequestResponse Patron::login()
 	}
 	std::cout << "[Patron] D1 returned with code: " << usernameLookup.code << " and body: " 
 	<< usernameLookup.body << std::endl;
-
+	
+	this->patronID_ = std::stoi(usernameLookup.body);
+	
 	return usernameLookup;
 }
 
@@ -130,6 +162,8 @@ RequestResponse Admin::login()
     }
     std::cout << "[Admin] D1 returned with code: " << usernameLookup.code << " and body: "
     << usernameLookup.body << std::endl;
+	
+	this->adminID_ = std::stoi(usernameLookup.body);
 
     return usernameLookup;
 }
@@ -184,9 +218,13 @@ RequestResponse D1::addToTable(const std::string& table, const std::string& data
 	{
 		tableLogic = new PatronTable;
 	}
-	if (table == "Meme")
+	else if (table == "Meme")
 	{
 		tableLogic = new MemeTable;
+	}
+	else if (table == "Cart")
+	{
+		tableLogic = new ShoppingCartTable;
 	}
 	else if (tableLogic == nullptr)
 	{
@@ -252,6 +290,10 @@ RequestResponse D1::searchTable(const std::string& table, const std::vector<std:
 	{
 		tableLogic = new MemeTable;
 	}
+	else if (table == "Cart")
+	{
+		tableLogic = new ShoppingCartTable;
+	}
     else if (tableLogic == nullptr)
     {
         return { R"({ "message": "Table not in database" })", 400 };
@@ -284,13 +326,11 @@ RequestResponse D1::searchTable(const std::string& table, const std::vector<std:
 
     std::cout << "[D1] Searched: " << data << " from " << table << " table" << std::endl;
 	std::string results = extractJsonString(backendRes->body, "results");
-	//std::cout << "Original response: " << backendRes->body << "\nSearch results: " 
-	//<< getResults(backendRes->body) << std::endl;
 	if (results == "")
 	{
     	return { R"({ "message": "Data not found" })", 404 };
 	}
-	if (table == "Meme")
+	if (table == "Meme" || table == "Cart")
 	{
 		std::string results = getResults(backendRes->body);
 		return { results, 200 };
@@ -411,7 +451,6 @@ RequestResponse R2::searchObject(const std::string& key)
 
 RequestResponse PatronTable::addToTable(const std::string& data) 
 {
-	// "sql": "CREATE TABLE IF NOT EXISTS PatronAccount (ID INTEGER PRIMARY KEY, username TEXT, password TEXT, firstName TEXT, lastName TEXT)", "params": []}
 	std::string statement = R"({ "sql": "INSERT INTO PatronAccount (username, password, firstName, lastName) VALUES (?, ?, ?, ?);", "params": [)" +
 	data + R"(] })";
 	return { statement, 200 };
@@ -484,11 +523,25 @@ RequestResponse MemeTable::addToTable(const std::string& data)
 
 RequestResponse MemeTable::searchTable(const std::vector<std::string>& columns, const std::string& data)
 {
-	std::string statement = "";
-    if (columns.empty())
-    {
-		statement = R"({ "sql": "SELECT * FROM Meme;", "params": [] })";
-    }
+	std::string statement = R"({ "sql": "SELECT * FROM Meme;", "params": [] })";
+    
+	std::cout << statement << std::endl;
+	return { statement, 200 };
+}
+
+RequestResponse ShoppingCartTable::addToTable(const std::string& data)
+{
+	std::string statement = R"({ "sql": "INSERT INTO Cart (memeID, patronID) VALUES (?, ?);", "params": [)" +
+		data + R"(] })";
+    
+	std::cout << statement << std::endl;
+	return { statement, 200 };
+}
+
+RequestResponse ShoppingCartTable::searchTable(const std::vector<std::string>& columns, const std::string& data)
+{
+	std::string statement = R"({ "sql": "SELECT Meme.* FROM Cart JOIN Meme ON Meme.ID = Cart.memeID WHERE Cart.patronID = ?;", "params": [)" +
+    data + R"(] })";
     
 	std::cout << statement << std::endl;
 	return { statement, 200 };
