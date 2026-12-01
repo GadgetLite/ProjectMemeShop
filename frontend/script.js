@@ -401,7 +401,7 @@ if (uploadForm) {
         uploadForm.reset();
 
         console.log("form exists");
-        window.location.href = "/home";
+        window.location.href = "/admin";
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
