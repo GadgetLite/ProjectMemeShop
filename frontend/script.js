@@ -59,18 +59,18 @@ document.addEventListener("click", async (event) => {
 
 async function addToCart(memeId, button) {
     try {
-        const response = await fetch("/api/cart", {
+        const response = await fetch("/api/addtocart", {
             method: "POST",
-            credentials: "include",              // sends your login cookie
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ memeId, quantity: 1 })
+            body: JSON.stringify({ memeId})
         });
 
         const text = await response.text();
         let data = {};
         try { data = text ? JSON.parse(text) : {}; } catch { console.error("Not JSON:", text); }
 
-        if (response.status === 401) {           // not logged in
+        if (response.status === 401) {
             window.location.href = "/login";
             return;
         }
