@@ -306,6 +306,17 @@ async function loadMemes() {
             price.classList.add("meme-price");
             price.textContent = `$${Number(m.price).toFixed(2)}`;
 
+            price.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const memeId = m.ID ?? m.id;
+                if(memeId == undefined || memeId == null) {
+                    alert("missing meme id");
+                    return;
+                }
+                window.location.assign(`/meme/?id=${encodeURIComponent(memeId)}`);
+            });
+
             newMeme.append(title, img, price);
             listEl.appendChild(newMeme);
         });
