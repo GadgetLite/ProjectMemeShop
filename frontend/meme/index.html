@@ -10,6 +10,7 @@
   </head>
 
   <body style="background-image:none;">
+
    <!-- Navigation Bar -->
     <div class="bar">
       <a href="../home"><h2 id="homepg-btn">Home</h2></a>
@@ -25,14 +26,16 @@
       </nav>
     </div>
 
+    <!-- Displays elements for specific meme selected -->
 	  <div class="memePage">
-		<img id="meme-detail-img" class="meme-img" src="" alt="Meme image" />
-		  <p id="meme-detail-desc" class="meme-desc"></p>
-		  <span id="meme-detail-price" class="meme-price"></span>
-    <div id="meme-detail-actions"></div>
+		<img id="meme-detail-img" class="meme-img" src="" alt="Meme image" /> <!-- Meme img -->
+		  <p id="meme-detail-desc" class="meme-desc"></p> <!-- Meme description -->
+		  <span id="meme-detail-price" class="meme-price"></span> <!-- Meme price -->
+    <div id="meme-detail-actions"></div> <!-- Add to cart button-->
 	  <a href="../cart"><button type="button" id="viewCart-btn">View Cart</button></a>
-	  <button type="button" onclick="history.back()" id="back-btn">←</button>
+	  <button type="button" onclick="history.back()" id="back-btn">←</button> <!-- back button-->
 	</div>  
+  
   </body>
   <script src="../script.js" defer></script>
 </html>

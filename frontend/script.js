@@ -2,7 +2,6 @@
 const homebtn = document.getElementById("homepg-btn");
 const hometxt = document.getElementById("home-txt");
 
-
 const signUpbtn = document.getElementById("signuppg-btn");
 const signupForm = document.getElementById("signup-form");
 
@@ -21,9 +20,9 @@ const dropArea = document.getElementById("drop-area");
 const cartbtn = document.getElementById("cartpg-btn");
 const memeList = document.getElementById("meme-list");
 const headBar = document.querySelector(".bar");
+/*-------------------------*/
 
-
-
+/* Logs user out*/
 if (logoutbtn)
 {
 	logoutbtn.addEventListener("click", async () => {
@@ -37,9 +36,10 @@ if (logoutbtn)
 		}
 	});
 }
+/*-------------------------*/
 
 
-
+/* checks when cart buttons are pressed */
 document.addEventListener("click", async (event) => {
     const addBtn = event.target.closest(".addToCart-btn");
     if (addBtn) {
@@ -60,38 +60,9 @@ document.addEventListener("click", async (event) => {
         }
     }
 });
+/*-------------------------*/
 
 
-
-async function addToCart(memeId, button) {
-    try {
-        const response = await fetch("/api/addtocart", {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ memeId})
-        });
-
-        const text = await response.text();
-        let data = {};
-        try { data = text ? JSON.parse(text) : {}; } catch { console.error("Not JSON:", text); }
-
-        if (response.status === 401) {
-            window.location.href = "/";
-            return;
-        }
-        if (!response.ok) {
-            alert(data.message || `Could not add to cart (${response.status})`);
-            return;
-        }
-
-        button.textContent = "Added!";
-        setTimeout(() => (button.textContent = "Add to Cart"), 1500);
-    } catch (err) {
-        console.error(err);
-        alert("Could not reach the server");
-    }
-}
 
 
 
@@ -120,7 +91,7 @@ dropArea?.addEventListener("drop", function(e) {
 /* Shows full meme Detail on meme page */
 async function loadMemeDetail() {
     const detailImg = document.getElementById("meme-detail-img");
-    if (!detailImg) return; // Only runs on /meme/ page
+    if (!detailImg) return; /* only runs on meme pg */
 
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
@@ -129,7 +100,7 @@ async function loadMemeDetail() {
     const priceEl = document.getElementById("meme-detail-price");
     const detailAddBtn = document.getElementById("addToCart-btn");
 
-    if (!id) {
+    if (!id) { /* DNE */
         if (titleEl) titleEl.textContent = "No meme ID specified";
         return;
     }
@@ -139,8 +110,8 @@ async function loadMemeDetail() {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const data = await response.json();
-        const memes = Array.isArray(data.results) ? data.results : [];
-        const meme = memes.find((item) => String(item.ID) === String(id));
+        const memes = Array.isArray(data.results) ? data.results : []; 
+        const meme = memes.find((item) => String(item.ID) === String(id)); /* Gets memes info from array*/
 
         if (!meme) {
             if (titleEl) titleEl.textContent = "Meme not found";
@@ -148,16 +119,16 @@ async function loadMemeDetail() {
         }
 
         const formattedPrice = `$${Number(meme.price ?? 0).toFixed(2)}`;
-        if (titleEl) titleEl.textContent = meme.title || "Untitled";
-        if (descEl) descEl.textContent = meme.description || "";
-        if (priceEl) priceEl.textContent = formattedPrice;
+        if (titleEl) titleEl.textContent = meme.title || "Untitled"; /* Meme title */
+        if (descEl) descEl.textContent = meme.description || ""; /* Meme description */
+        if (priceEl) priceEl.textContent = formattedPrice; /* Meme price */
 
         detailImg.alt = meme.title || "Meme image";
-        detailImg.src = meme.image ? `/api/meme/${encodeURIComponent(meme.image)}` : "";
+        detailImg.src = meme.image ? `/api/meme/${encodeURIComponent(meme.image)}` : ""; /* Meme img */
 
         const memeId = meme.ID ?? meme.id;
 
-        const actions = document.getElementById("meme-detail-actions");
+        const actions = document.getElementById("meme-detail-actions"); /* Add to cart button */
         if (actions && !detailAddBtn) {
             const btn = document.createElement("button");
             btn.type = "button";
@@ -175,14 +146,58 @@ async function loadMemeDetail() {
 }
 
 
+/* Cart functionality */
 
+/* Adds meme to cart */
+async function addToCart(memeId, button) {
+    try {
+        const response = await fetch("/api/addtocart", { /* Post request */
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ memeId})
+        });
+
+        const text = await response.text();
+        let data = {};
+        try { 
+            data = text ? JSON.parse(text) : {}; 
+        } 
+        
+        catch { 
+            console.error("Not JSON:", text); 
+        }
+
+        if (response.status === 401) {
+            window.location.href = "/";
+            return;
+        }
+        if (!response.ok) {
+            alert(data.message || `Could not add to cart (${response.status})`);
+            return;
+        }
+
+        button.textContent = "Added!"; /* Updates add to cart button */
+        setTimeout(() => (button.textContent = "Add to Cart"), 1500);
+    } catch (err) {
+        console.error(err);
+        alert("Could not reach the server");
+    }
+}
+/*-------------------------*/
+
+/* displays memes in cart on cart pg */
 async function loadCart() {
     const cartItems = document.querySelector(".cart-items");
     if (!cartItems) return;
 
-    try {
+    try { /* fetches shopping cart data */
         const response = await fetch("/api/cart", { credentials: "include" });
-        if (response.status === 401) { window.location.href = "/"; return; }
+        if (response.status === 401) { 
+            window.location.href = "/login"; 
+            return; 
+        }
+
         if (!response.ok) throw new Error(response.status);
 
         const data = await response.json();
@@ -193,47 +208,53 @@ async function loadCart() {
             return;
         }
 
-        let total = 0;
+        let total = 0; /* Total cost of items */
 
-    data.results.forEach((item) => {
-        const row = document.createElement("div");
-        row.classList.add("cart-row");
+        data.results.forEach((item) => { /* creates display */
+            const row = document.createElement("div");
+            row.classList.add("cart-row");
 
-        const img = document.createElement("img");
-        img.src = `/api/meme/${encodeURIComponent(item.image)}`;
-        img.width = 100;
-        img.height = 100;
+            const img = document.createElement("img");
+            img.src = `/api/meme/${encodeURIComponent(item.image)}`;
+            img.width = 100;
+            img.height = 100;
 
-        const title = document.createElement("span");
-        title.classList.add("cart-title");
-        title.textContent = item.title;
+            const title = document.createElement("span");
+            title.classList.add("cart-title");
+            title.textContent = item.title;
 
-        const price = document.createElement("span");
-        price.classList.add("cart-price");
-        price.textContent = `$${Number(item.price).toFixed(2)}`;
+            const price = document.createElement("span");
+            price.classList.add("cart-price");
+            price.textContent = `$${Number(item.price).toFixed(2)}`;
 
-        const btn = document.createElement("button");
-        btn.classList.add("removememe-btn");
-        btn.dataset.id = item.meme_id;
-        btn.textContent = "Remove";
+            const qty = document.createElement("span");
+            qty.classList.add("cart-qty");
+            qty.textContent = `x${item.quantity}`;
 
-        row.append(img, title, price, btn);
-        cartItems.appendChild(row);
+            const btn = document.createElement("button");
+            btn.classList.add("removememe-btn");
+            btn.dataset.id = item.meme_id;
+            btn.textContent = "Remove";
 
-        total += Number(item.price) ;
-    });
+            row.append(img, title, price, qty, btn);
+            cartItems.appendChild(row);
 
-    const totalEl = document.getElementById("cart-total");
-    if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
+            total += Number(item.price) * Number(item.quantity);
+        });
+
+        const totalEl = document.getElementById("cart-total");
+        if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
 
     } catch (err) {
         console.error(err);
         cartItems.textContent = "Could not load cart.";
     }
 }
+/*-------------------------*/
+/*-------------------------*/
 
 
-
+/* Loads data on pages */
 function init() {
     loadMemes();
     loadMemeDetail();
@@ -245,7 +266,7 @@ if (document.readyState === "loading") {
 } else {
     init();
 }
-
+/*-------------------------*/
 
 
 /*Creates front page list of memes*/
@@ -270,7 +291,7 @@ async function loadMemes() {
             return;
         }
 
-        memes.forEach((m) => {
+        memes.forEach((m) => { /* Creates display for meme grid */
             const newMeme = document.createElement("div");
             newMeme.classList.add("meme");
             if(m.ID !== undefined) {
@@ -313,7 +334,7 @@ async function loadMemes() {
                 window.location.assign(`/meme/?id=${encodeURIComponent(memeId)}`);
             });
 
-            newMeme.append(title, img, price);
+            newMeme.append(title, img, price); /* Creates new meme */
             listEl.appendChild(newMeme);
         });
 
@@ -322,32 +343,6 @@ async function loadMemes() {
             listEl.textContent = "could not load memes";
         }
 }
-
-
-/*Checks when buttons are pushed*/
-hometxt?.addEventListener("click", () => {
-    console.log("home");
-}); 
-
-homebtn?.addEventListener("click", () => {
-    console.log("home");
-});
-
-signUpbtn?.addEventListener("click", () => {
-    console.log("signup");
-});
-
-loginbtn?.addEventListener("click", () => {
-    console.log("login");
-});
-
-cartbtn?.addEventListener("click", () => {
-    console.log("cart");
-});
-
-uploadpgbtn?.addEventListener("click", () => {
-    console.log("upload pg");
-});
 
 
 
@@ -368,14 +363,14 @@ if (uploadForm) {
             return;
         }
 
-        const formData = new FormData();
+        const formData = new FormData(); /* Makes it so that the img can be fetched with other data */
         formData.append("file", file);
         formData.append("title", title);
         formData.append("price", price);
         formData.append("desc", desc);
 
         try {
-            const response1 = await fetch("/api/upload/file", {
+            const response1 = await fetch("/api/upload/file", { /* Post request */
                 method: "POST",
                 body: formData
         });
@@ -397,6 +392,7 @@ if (uploadForm) {
             uploadForm.reset();
             return;
         }
+
         console.log("uploaded:", data);
         uploadForm.reset();
 
@@ -410,7 +406,7 @@ if (uploadForm) {
         }  
     });
 }
-
+/*-------------------------*/
 
 
 /*Creates post request for admin login form*/
@@ -424,7 +420,7 @@ if (adminLoginForm) {
         errorEl.textContent = "";
 
         try {
-            const response = await fetch("/api/login/admin", {
+            const response = await fetch("/api/login/admin", { /* Post request */
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({username, password})
@@ -452,7 +448,7 @@ if (adminLoginForm) {
             }
 
             adminLoginForm.reset();
-            window.location.href = "/admin";
+            window.location.href = "/admin"; /* takes you to admin home page after loggin in */
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
@@ -461,7 +457,7 @@ if (adminLoginForm) {
         }
     });
 }
-
+/*-------------------------*/
 
 
 /*Creates post request for user login form*/
@@ -475,7 +471,7 @@ if (loginForm) {
         errorEl.textContent = "";
 
         try {
-            const response = await fetch("/api/login", {
+            const response = await fetch("/api/login", { /* post request */
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({username, password})
@@ -503,7 +499,7 @@ if (loginForm) {
             }
 
             loginForm.reset();
-            window.location.href = "/home";
+            window.location.href = "/home"; /* Redirects to home pg after logging in */
             
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
@@ -512,7 +508,7 @@ if (loginForm) {
         }
     });
 }
-
+/*-------------------------*/
 
 
 /*Creates post request for sign up form*/
@@ -536,7 +532,7 @@ if (signupForm) {
         }
 
         try {
-            const response = await fetch("/api/signup", {
+            const response = await fetch("/api/signup", { /* Post request */
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({username, password, firstName, lastName})
@@ -561,7 +557,7 @@ if (signupForm) {
 
 
             signupForm.reset();
-            window.location.href = "/";
+            window.location.href = "/"; /* Redirects to login pg after signing up */
 
         } catch (err) {
             errorEl.textContent = "Could not reach the server";
@@ -570,3 +566,4 @@ if (signupForm) {
         }
     });
 }
+/*-------------------------*/
