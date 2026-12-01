@@ -1,7 +1,11 @@
+/* Background color for all pages */
 html {
     background-color: rgb(15, 35, 89);
 }
+/*-------------------------*/
 
+
+/* Buttons */
 button {
     font-family: "Comic Sans MS", cursive, sans-serif;
     background-color: rgb(255, 194, 252);
@@ -19,7 +23,10 @@ button {
 button:hover {
     border: 3px solid rgb(211, 46, 211);
 }
+/*-------------------------*/
 
+
+/* Input fields */
 input {
     all: unset;
     background-color: rgb(255, 194, 252);;
@@ -39,6 +46,23 @@ input:focus {
     border: 3px solid rgb(211, 46, 211);
     background-color: rgb(255, 194, 252);
 }
+/*-------------------------*/
+
+
+/* Link dropdown on navigation bar */
+.links {
+    list-style-type: none;
+}
+
+.links li {
+    position: relative;
+    border-radius: 2px;
+    transition: 0.3s ease;
+}
+
+.links li:hover {
+    background-color: rgba(245, 249, 246, 0.155);
+    cursor: pointer;
 
 .dropdown {
     position: absolute;
@@ -55,30 +79,15 @@ input:focus {
     display: none;
 }
 
-a {
-    text-decoration: none;
-    color: inherit;
-}
-
-.links {
-    list-style-type: none;
-}
-
-.links li {
-    position: relative;
-    border-radius: 2px;
-    transition: 0.3s ease;
-}
-
-.links li:hover {
-    background-color: rgba(245, 249, 246, 0.155);
-    cursor: pointer;
 }
 
 li:hover > .dropdown {
     display: block;
 }
+/*-------------------------*/
 
+
+/* Memes */
 .meme {
     flex-wrap: wrap;
     display: flex;
@@ -132,8 +141,10 @@ li:hover > .dropdown {
     font-size: 35px;
     box-shadow: 0 5px 12px rgba(0, 0, 0, 0.218); 
 }
+/*-------------------------*/
 
 
+/* Box container for login, signup, and admin pages */
 .box {
     border-radius: 20px;
     flex-shrink: 0;
@@ -149,21 +160,13 @@ li:hover > .dropdown {
     align-items: center;
     flex-wrap: wrap;
 }
-
-.up-form {
-    flex-shrink: 0;
-    background-color: greenyellow;
-    min-height: 300px;
-    padding-bottom: 30px;
-    padding-top: 30px;
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;  
-}
+/*-------------------------*/
 
 
+
+
+
+/* Navigation bar */
 .bar {
     display: flex;
     background-color: rgba(0, 0, 0, 0.627);
@@ -174,7 +177,11 @@ li:hover > .dropdown {
     justify-content: space-between;
     align-items: center;
 }
+/*-------------------------*/
 
+
+
+/* Shopping cart */
 .cart-header,
 .cart-row {
     display: grid;
@@ -202,7 +209,10 @@ li:hover > .dropdown {
     color: white;
     padding: 20px;
 }
+/*-------------------------*/
 
+
+/* Account icon styling */
 .accountIcon {
     height: 40px;
     width: 40px;
@@ -213,7 +223,10 @@ li:hover > .dropdown {
     border-radius: 20px;
     background-color: white;
 }
+/*-------------------------*/
 
+
+/* Galaxy background img */
 .background {
     background-image: url(https://www.publicdomainpictures.net/pictures/810000/velka/cosmic-nebula-background-1783581031bGR.jpg);
     background-size: cover;
@@ -222,10 +235,17 @@ li:hover > .dropdown {
     margin: 0;
     height: 300px;
 }
+/*-------------------------*/
 
 
+/* Default HTML items*/
 body {
     margin: 0;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
 }
 
 h1 {
@@ -246,17 +266,6 @@ h2 {
     align-items: center;
 }
 
-#logo {
-    margin-left: 42%;
-    margin-right: 10%;
-    width: 250px;
-    height: auto;
-    margin-top: 10px;
-    justify-content: center;
-    align-items: center;
-    float: center;
-}
-
 h3 {
     font-family: "Comic Sans MS", cursive, sans-serif;
     font-size: 35px;
@@ -267,6 +276,35 @@ h3 {
     color: rgb(255, 255, 255);
     justify-content: center;
     align-items: center;
+}
+/*-------------------------*/
+
+
+/* Memeshop logo styling */
+#logo {
+    margin-left: 42%;
+    margin-right: 10%;
+    width: 250px;
+    height: auto;
+    margin-top: 10px;
+    justify-content: center;
+    align-items: center;
+    float: center;
+}
+/*-------------------------*/
+
+/* Upload form */
+.up-form {
+    flex-shrink: 0;
+    background-color: greenyellow;
+    min-height: 300px;
+    padding-bottom: 30px;
+    padding-top: 30px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;  
 }
 
 #drop-area {
@@ -293,3 +331,4 @@ h3 {
     width: 100px;
     margin-top: 25px;
 }
+/*-------------------------*/
