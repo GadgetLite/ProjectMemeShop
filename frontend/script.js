@@ -48,36 +48,53 @@ document.addEventListener("click", (event) => {
     }
 });
 
-function removeMeme(button) {
-    button.closest(".cart-row, .meme")?.remove();
-}
+document.addEventListener("click", async (event) => {
+    const addBtn = event.target.closest(".addToCart-btn");
+    if (addBtn) {
+        addToCart(addBtn.dataset.id, addBtn);
+        return;
+    }
 
-function addtoCartClick(button) {
-    const meme = button.closest(".meme");
-    if(!meme) return;
-    var title = meme.getElementByClassName('meme-title')[0].innerText;
-    var price = meme.getElementByClassName('meme-price')[0].innerText;
-    var img = meme.getElementByClassName('meme-img')[0].src;   
-    addtoCart(title, price, img);
-}
+    const removeBtn = event.target.closest(".removememe-btn");
+    if (removeBtn) {
+        const res = await fetch(`/api/cart/${encodeURIComponent(removeBtn.dataset.id)}`, {
+            method: "DELETE",
+            credentials: "include"
+        });
+        if (res.ok) removeBtn.closest(".cart-row")?.remove();
+    }
+});
 
-function addtoCart(title, price, img) {
-    var cartRow = document.createElement('div');
-    cartRow.classList.add('cart-row');
-    var cartItems = document.getElementsByClassName('cart-items')[0];
-    var cartRowContents = `
-    <div class="cart-item cart-column">
-        <img class="cart-img"> src="${img}
-        "width="100" height="100" 
-        <span class="cart-title">${title}</span> 
-    </div>
-    <span class="cart-price cart-column">${price}</span>
-    <div class="cart-quantity cart-column">
-        <button class=removememe-btn">Remove</button>
-    </div>`;
-    cartRow.innerHTML = cartRowContents;
-    cartItems.append(cartRow);
-    cartRow.getElementsByClassName('removememe-btn')[0].addEventListener('click', removeMeme);
+
+
+async function addToCart(memeId, button) {
+    try {
+        const response = await fetch("/api/cart", {
+            method: "POST",
+            credentials: "include",              // sends your login cookie
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ memeId, quantity: 1 })
+        });
+
+        const text = await response.text();
+        let data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch { console.error("Not JSON:", text); }
+
+        if (response.status === 401) {           // not logged in
+            window.location.href = "/login";
+            return;
+        }
+        if (!response.ok) {
+            alert(data.message || `Could not add to cart (${response.status})`);
+            return;
+        }
+
+        button.textContent = "Added!";
+        setTimeout(() => (button.textContent = "Add to Cart"), 1500);
+    } catch (err) {
+        console.error(err);
+        alert("Could not reach the server");
+    }
 }
 
 
@@ -139,14 +156,109 @@ async function loadMemeDetail() {
         detailImg.src = meme.image ? `/api/meme/${encodeURIComponent(meme.image)}` : "";
         detailImg.alt = meme.title || "Meme image";
 
-        detailAddBtn?.addEventListener("click", () => {
-            addtoCart(meme.title || "Untitled", formattedPrice, detailImg.src);
-        });
+        if (detailAddBtn) detailAddBtn.dataset.id = meme.ID ?? meme.id;
     } catch (err) {
         console.error("Failed to load meme detail:", err);
         if (titleEl) titleEl.textContent = "Could not load meme";
     }
 }
+
+
+
+async function loadCart() {
+    const cartItems = document.querySelector(".cart-items");
+    if (!cartItems) return;
+
+    try {
+        const response = await fetch("/api/cart", { credentials: "include" });
+        if (response.status === 401) { window.location.href = "/login"; return; }
+        if (!response.ok) throw new Error(response.status);
+
+        const data = await response.json();
+        cartItems.innerHTML = "";
+
+        if (!data.results.length) {
+            cartItems.textContent = "Your cart is empty.";
+            return;
+        }
+
+        data.results.forEach((item) => {
+            const row = document.createElement("div");
+            row.classList.add("cart-row");
+
+            const img = document.createElement("img");
+            img.src = `/api/meme/${encodeURIComponent(item.image)}`;
+            img.width = 100;
+            img.height = 100;
+
+            const title = document.createElement("span");
+            title.classList.add("cart-title");
+            title.textContent = item.title;
+
+            const price = document.createElement("span");
+            price.classList.add("cart-price");
+            price.textContent = `$${Number(item.price).toFixed(2)}`;
+
+            const btn = document.createElement("button");
+            btn.classList.add("removememe-btn");
+            btn.dataset.id = item.meme_id;
+            btn.textContent = "Remove";
+
+            row.append(img, title, price, btn);
+            cartItems.appendChild(row);
+        });
+    } catch (err) {
+        console.error(err);
+        cartItems.textContent = "Could not load cart.";
+    }
+}
+
+
+
+function init() {
+    loadMemes();
+    loadMemeDetail();
+    loadCart();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+} else {
+    init();
+}
+
+function requireLogin(req, res, next) {
+    if (!req.session?.userId) return res.status(401).json({ message: "Please log in" });
+    next();
+}
+
+app.post("/api/cart", requireLogin, express.json(), async (req, res) => {
+    const memeId = Number(req.body.memeId);
+    if (!Number.isInteger(memeId)) return res.status(400).json({ message: "Invalid meme" });
+
+    await db.query(
+        `INSERT INTO cart (user_id, meme_id, quantity) VALUES (?, ?, 1)
+         ON DUPLICATE KEY UPDATE quantity = quantity + 1`,
+        [req.session.userId, memeId]
+    );
+    res.status(201).json({ message: "Added" });
+});
+
+app.get("/api/cart", requireLogin, async (req, res) => {
+    const [rows] = await db.query(
+        `SELECT c.meme_id, c.quantity, m.title, m.price, m.image
+         FROM cart c JOIN memes m ON m.ID = c.meme_id
+         WHERE c.user_id = ?`,
+        [req.session.userId]
+    );
+    res.json({ results: rows });
+});
+
+app.delete("/api/cart/:memeId", requireLogin, async (req, res) => {
+    await db.query("DELETE FROM cart WHERE user_id = ? AND meme_id = ?",
+        [req.session.userId, req.params.memeId]);
+    res.json({ message: "Removed" });
+});
 
 
 
@@ -204,22 +316,15 @@ async function loadMemes() {
             price.classList.add("meme-price");
             price.textContent = `$${Number(" " + m.price).toFixed(2)}`;
 
+            const memeId = m.ID ?? m.id;
+
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.classList.add("addCart-btn")
+            btn.classList.add("addToCart-btn");
+            btn.dataset.id = memeId;
             btn.textContent = "Add to Cart";
-            btn.addEventListener("click", (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const memeId = m.ID ?? m.id;
-                if(memeId == undefined || memeId == null) {
-                    alert("missing meme id");
-                    return;
-                }
-                window.location.assign(`/meme/?id=${encodeURIComponent(memeId)}`);
-            });
-            
-            newMeme.append(img, title, price);
+
+            newMeme.append(img, title, price, btn);
             listEl.appendChild(newMeme);
         });
 
