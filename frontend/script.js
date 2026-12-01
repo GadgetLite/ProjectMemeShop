@@ -53,8 +53,14 @@ document.addEventListener("click", async (event) => {
             method: "DELETE",
             credentials: "include"
         });
-        if (res.ok) removeBtn.closest(".cart-row")?.remove();
+        
+        if (res.ok) {
+            removeBtn.closest(".cart-row")?.remove();
+            loadCart();
+        }
     }
+
+    
 });
 
 
@@ -185,31 +191,43 @@ async function loadCart() {
             return;
         }
 
-        data.results.forEach((item) => {
-            const row = document.createElement("div");
-            row.classList.add("cart-row");
+        let total = 0;
 
-            const img = document.createElement("img");
-            img.src = `/api/meme/${encodeURIComponent(item.image)}`;
-            img.width = 100;
-            img.height = 100;
+    data.results.forEach((item) => {
+        const row = document.createElement("div");
+        row.classList.add("cart-row");
 
-            const title = document.createElement("span");
-            title.classList.add("cart-title");
-            title.textContent = item.title;
+        const img = document.createElement("img");
+        img.src = `/api/meme/${encodeURIComponent(item.image)}`;
+        img.width = 100;
+        img.height = 100;
 
-            const price = document.createElement("span");
-            price.classList.add("cart-price");
-            price.textContent = `$${Number(item.price).toFixed(2)}`;
+        const title = document.createElement("span");
+        title.classList.add("cart-title");
+        title.textContent = item.title;
 
-            const btn = document.createElement("button");
-            btn.classList.add("removememe-btn");
-            btn.dataset.id = item.meme_id;
-            btn.textContent = "Remove";
+        const price = document.createElement("span");
+        price.classList.add("cart-price");
+        price.textContent = `$${Number(item.price).toFixed(2)}`;
 
-            row.append(img, title, price, btn);
-            cartItems.appendChild(row);
-        });
+        const qty = document.createElement("span");
+        qty.classList.add("cart-qty");
+        qty.textContent = `x${item.quantity}`;
+
+        const btn = document.createElement("button");
+        btn.classList.add("removememe-btn");
+        btn.dataset.id = item.meme_id;
+        btn.textContent = "Remove";
+
+        row.append(img, title, price, qty, btn);
+        cartItems.appendChild(row);
+
+        total += Number(item.price) * Number(item.quantity);
+    });
+
+    const totalEl = document.getElementById("cart-total");
+    if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
+
     } catch (err) {
         console.error(err);
         cartItems.textContent = "Could not load cart.";
