@@ -53,14 +53,12 @@ document.addEventListener("click", async (event) => {
             method: "DELETE",
             credentials: "include"
         });
-        
+
         if (res.ok) {
             removeBtn.closest(".cart-row")?.remove();
             loadCart();
         }
     }
-
-    
 });
 
 
@@ -157,13 +155,17 @@ async function loadMemeDetail() {
         detailImg.src = meme.image ? `/api/meme/${encodeURIComponent(meme.image)}` : "";
         detailImg.alt = meme.title || "Meme image";
 
-        const memeId = m.ID ?? m.id;
+        const memeId = meme.ID ?? meme.id;
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.classList.add("addToCart-btn");
-        btn.dataset.id = memeId;
-        btn.textContent = "Add to Cart";
+        const actions = document.getElementById("meme-detail-actions");
+        if (actions && !detailAddBtn) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.classList.add("addToCart-btn");
+            btn.dataset.id = memeId;
+            btn.textContent = "Add to Cart";
+            actions.appendChild(btn);
+        }
 
         if (detailAddBtn) detailAddBtn.dataset.id = meme.ID ?? meme.id;
     } catch (err) {
