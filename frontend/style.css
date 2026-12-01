@@ -102,9 +102,9 @@ li:hover > .dropdown {
 #meme-list {
     margin-top: 100px;
     background-color: greenyellow;
-    height: 230px;
+    height: auto;
     margin-bottom: 30px;
-    width: 200px;
+    width: auto;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
