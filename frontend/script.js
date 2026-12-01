@@ -77,7 +77,7 @@ async function addToCart(memeId, button) {
         try { data = text ? JSON.parse(text) : {}; } catch { console.error("Not JSON:", text); }
 
         if (response.status === 401) {
-            window.location.href = "/login";
+            window.location.href = "/";
             return;
         }
         if (!response.ok) {
