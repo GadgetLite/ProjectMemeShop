@@ -86,7 +86,7 @@ li:hover > .dropdown {
     align-items: center;
     font-family: "Comic Sans MS", cursive, sans-serif;
     padding: 20px;
-    height: 400px;
+    height: 480px;
     min-width: 400px;
     margin-bottom: 100px;
     width: 300px;
@@ -99,6 +99,7 @@ li:hover > .dropdown {
 .meme img {
     width: 350px;
     height: 350px;
+    border-radius: 10px;
     object-fit: cover;
 }
 
