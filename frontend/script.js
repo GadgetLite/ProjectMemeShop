@@ -22,6 +22,8 @@ const cartbtn = document.getElementById("cartpg-btn");
 const memeList = document.getElementById("meme-list");
 const headBar = document.querySelector(".bar");
 
+
+
 if (logoutbtn)
 {
 	logoutbtn.addEventListener("click", async () => {
@@ -109,6 +111,9 @@ dropArea?.addEventListener("drop", function(e) {
     uploadImage();
 });
 
+
+
+/* Shows full meme Detail on meme page */
 async function loadMemeDetail() {
     const detailImg = document.getElementById("meme-detail-img");
     if (!detailImg) return; // Only runs on /meme/ page
