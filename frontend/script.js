@@ -151,6 +151,14 @@ async function loadMemeDetail() {
         detailImg.src = meme.image ? `/api/meme/${encodeURIComponent(meme.image)}` : "";
         detailImg.alt = meme.title || "Meme image";
 
+        const memeId = m.ID ?? m.id;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.classList.add("addToCart-btn");
+        btn.dataset.id = memeId;
+        btn.textContent = "Add to Cart";
+
         if (detailAddBtn) detailAddBtn.dataset.id = meme.ID ?? meme.id;
     } catch (err) {
         console.error("Failed to load meme detail:", err);
@@ -278,15 +286,7 @@ async function loadMemes() {
             price.classList.add("meme-price");
             price.textContent = `$${Number(m.price).toFixed(2)}`;
 
-            const memeId = m.ID ?? m.id;
-
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.classList.add("addToCart-btn");
-            btn.dataset.id = memeId;
-            btn.textContent = "Add to Cart";
-
-            newMeme.append(img, title, price, btn);
+            newMeme.append(title, img, price);
             listEl.appendChild(newMeme);
         });
 
