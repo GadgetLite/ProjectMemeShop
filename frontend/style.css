@@ -97,8 +97,8 @@ li:hover > .dropdown {
 }
 
 .meme img {
-    width: 50%;
-    height: 50%;
+    width: 350px;
+    height: 350px;
     object-fit: cover;
 }
 
