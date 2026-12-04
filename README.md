@@ -51,13 +51,13 @@ Collaboration: Jira, Github, & draw.io.
 
 ```bash
 git clone https://github.com/GadgetLite/ProjectMemeShop
-cd your-repo
+cd ProjectMemeShop
 make install
 make host
 ```
 
 **Project Terminiation:**
 ```bash
-cd your-repo
+cd ProjectMemeShop
 make stop
 ```
