@@ -46,7 +46,7 @@ Collaboration: Jira, Github, & draw.io.
 ├── /.gitignore                             # Excludes object, archive, and executable files
 ├── /makefile                               # Project level build rules and web server hosting (Must have API Key to run)
 └── README.md                               # Project overview and set up 
-
+```
 **Project Setup:**
 
 ```bash
