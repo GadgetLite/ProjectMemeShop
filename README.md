@@ -22,26 +22,42 @@ Collaboration: Jira, Github, & draw.io.
 │   ├── worker.js                           # Cloudflare Worker Javascript logic for D1 (SQL) & R2 (No-SQL) databases
 │   └── wrangler.jsonc                      # Database communication configurations for D1 & R2
 ├── /design                                 # Design Documents
-│   ├── architecture-diagram.md             # W.I.P (Do not grade, will include architecture diagram later)
 |   ├── database-tables.md                  # Screen shots of D1 database tables within Cloudflare dashboard
-│   ├── frontend-design.md                  # All U.I. and frontend screenshots
-│   └── processing-class-diagram.md         # W.I.P (Do not grade, will include class diagram later)
+│   └── frontend-design.md                  # All U.I. and frontend screenshots
 ├── /frontend                               # Frontend Tier with all CSS, HTML, and Javascript files for frontend
-|   ├── cart.html                           # Cart page logic W.I.P
-│   ├── index.html                          # Home page logic W.I.P
-│   ├── loginPage.html                      # Login page logic W.I.P
-│   └── signUpPage.html                     # Sign Up page logic W.I.P
+|   ├── admin/index.html                    # Admin home page logic 
+|   ├── adminLog/index.html                 # Admin login page logic 
+|   ├── cart/index.html                     # Cart page logic 
+|   ├── home/index.html                     # Patron home page logic
+|   ├── meme/index.html                     # Meme page logic 
+│   ├── index.html                          # Login page logic  
+│   └── signUpPage/index.html               # Sign Up page logic 
 ├── /include                                # C++ Include directory for header files
-│   ├── httplib.h                           # CPP-HTTPLIB header file library for web communication in C++
-│   └── validation.h                        # W.I.P (Do not grade, will include input validation later)
+|   ├── datatypes.h                         # Processing tier declarations of business logic in C++
+│   └── httplib.h                           # CPP-HTTPLIB header file library for web communication in C++
 ├── /processing                             # Processing Tier with web server and relevant header implementation files in C++
 │   ├── /src
 │   │   ├── /main                           # Main directory
-│   │   │   ├── webServer.cpp               # W.I.P (Do not grade, not fully commented and partially implemented for SQL)
+│   │   │   └── webServer.cpp               # W.I.P (Do not grade, not fully commented and partially implemented for SQL)
 │   │   ├── /utils                          # Header implementation files
-│   │   │   ├── validation.cpp              # W.I.P (Do not grade, will include input validation later)
+|   |   |   ├── datatypes.cpp               # Processing tier implementation of business logic in C++
 │   │   │   └── /makefile                   # Build rules and compiler flags for utility header implementations
 │   └── /makefile                           # Build rules for svrWeb executable
 ├── /.gitignore                             # Excludes object, archive, and executable files
 ├── /makefile                               # Project level build rules and web server hosting (Must have API Key to run)
 └── README.md                               # Project overview and set up 
+
+**Project Setup:**
+
+```bash
+git clone https://github.com/GadgetLite/ProjectMemeShop
+cd your-repo
+make install
+make host
+```
+
+**Project Terminiation:**
+```bash
+cd your-repo
+make stop
+```
