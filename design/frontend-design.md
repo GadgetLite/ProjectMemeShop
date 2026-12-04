@@ -19,6 +19,15 @@ Upload Page Final:
 
 
 
+
+
+
+
+
+
+
+
+
 Homepage Beta:
 <img width="1911" height="1136" alt="MemeShop-homepage-beta" src="https://github.com/user-attachments/assets/893b9d83-bf9a-4603-b82d-7e68cd61c06a" />
 Login Page Beta:
